@@ -66,3 +66,12 @@
   .out-metrics span {color:#132943;}
 }
 .out-complement {margin:10px 0 16px; color:var(--ink); font-size:.92rem;}
+
+.candidate-brief .btn {display:inline-block;margin:8px 0 12px;text-decoration:none}
+.candidate-brief .brief-assessment {font-weight:650}
+.candidate-brief .panelpad p + p {margin-top:12px}
+.candidate-brief .linkline {display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:12px}
+.brief-step {padding:12px 0;border-bottom:1px solid #d9e0e7}
+.brief-step:last-child {border-bottom:0}
+.brief-step summary {cursor:pointer;font-weight:650}
+.brief-step[open] summary {margin-bottom:8px}

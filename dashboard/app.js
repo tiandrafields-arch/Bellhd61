@@ -36,6 +36,10 @@ function bindMap(compact){const t=document.getElementById('atlasMap');if(t&&type
 function raceField() {
   root.innerHTML = head('Candidate field', 'Louisiana House District 61 as of December 1, 2026.')
     + "<div class=\"split sectiongap\"><section class=\"panel panelpad\"><div class=\"mini\">Public field</div><h2>One announced campaign</h2><p class=\"wideintro\">Alfred Bell has publicly announced. The Secretary of State lists no qualified District 61 candidates for the regular election as of December 1, 2026. Qualifying opens August 3, 2027.</p><div class=\"sourcebar\"><a rel=\"noopener noreferrer\" target=\"_blank\" href=\"https://alfredbell.com/\">Bell campaign</a> &nbsp;·&nbsp; <a rel=\"noopener noreferrer\" target=\"_blank\" href=\"https://voterportal.sos.la.gov/CandidateInquiry/ParishCandidate/Print?electionDate=10%2F09%2F2027&amp;electionId=351&amp;parishId=18\">Official candidate list</a> &nbsp;·&nbsp; <a rel=\"noopener noreferrer\" target=\"_blank\" href=\"https://www.sos.la.gov/media/byfpyc5f/elections-calendar-2027.pdf\">Election calendar</a></div></section><section class=\"panel panelpad\"><div class=\"mini\">Regular election</div><h2>August 3 through 5, 2027</h2><p class=\"wideintro\">The primary is October 9. The general election is November 20 if needed. If qualifying closes August 5, an objection is due by 4:30 p.m. Central on August 12, subject to the statutory holiday rule.</p><div class=\"sourcebar\"><a rel=\"noopener noreferrer\" target=\"_blank\" href=\"https://www.sos.la.gov/media/byfpyc5f/elections-calendar-2027.pdf\">Official calendar</a> &nbsp;·&nbsp; <a rel=\"noopener noreferrer\" target=\"_blank\" href=\"https://www.legis.la.gov/legis/LawPrint.aspx?d=81410\">Filing deadline</a> &nbsp;·&nbsp; <a rel=\"noopener noreferrer\" target=\"_blank\" href=\"https://www.legis.la.gov/legis/Law.aspx?d=81611\">Holiday rule</a></div></section></div><div class=\"sectiongap\"><section class=\"panel panelpad\"><div class=\"mini\">December 12 runoff</div><h2>Watch the District 61 seat</h2><p class=\"wideintro\">C. Denise Marcelle faces Taneshia Flowers for Justice of the Peace. An actual House vacancy with six months or more remaining requires a Speaker’s proclamation with a separate qualifying calendar. The February special elections currently listed are for House Districts 77 and 103.</p><div class=\"sourcebar\"><a rel=\"noopener noreferrer\" target=\"_blank\" href=\"https://voterportal.sos.la.gov/CandidateInquiry/ParishCandidate/Print?electionDate=12%2F12%2F2026&amp;electionId=345&amp;parishId=18\">Runoff ballot</a> &nbsp;·&nbsp; <a rel=\"noopener noreferrer\" target=\"_blank\" href=\"https://www.legis.la.gov/legis/LawPrint.aspx?d=81667\">Vacancy statute</a> &nbsp;·&nbsp; <a rel=\"noopener noreferrer\" target=\"_blank\" href=\"https://www.sos.la.gov/media/byfpyc5f/elections-calendar-2027.pdf\">Special election districts</a></div></section></div>";
+  const candidateBrief = document.createElement('div');
+  candidateBrief.className = 'candidate-brief sectiongap';
+  root.firstElementChild.after(candidateBrief);
+  window.BellCandidateBrief.render(candidateBrief);
 }
 
 function watch(){return '<div class="watch">'+icon('flag')+'<div><p><b>December 12 seat watch.</b> Representative C. Denise Marcelle is in a Justice of the Peace runoff. A subsequent House vacancy could trigger a separate special election. The regular House primary is October 9, 2027.</p>'+titlelink('field','View the District 61 candidate field')+'</div></div>'}
@@ -154,7 +158,7 @@ function sources(){
 const renderers={overview,field:raceField,voterfile,atlas,history,calendar,investment,sources};
 function showTab(){
   const hash = location.hash.slice(1);
-  const tab = hash === 'outreach' ? 'voterfile' : hash;
+  const tab = hash.startsWith('field/') ? 'field' : (hash === 'outreach' ? 'voterfile' : hash);
   activeTab = Object.hasOwn(renderers, tab) ? tab : 'overview';
   mapInstance?.destroy();
   mapInstance = null;
