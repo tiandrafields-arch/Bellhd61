@@ -7,13 +7,15 @@
   const pct = (part, total) => total ? (100 * part / total).toFixed(1) + "%" : "Unavailable";
   const norm = p => p.house && p.council ? "House and council overlap" : p.house ? "House District 61 only" : "Council District 7 only";
   const values = {
-    registration: {name:"Registered voters", key:[["Below 800","#d5e5ee"],["800 to 1,199","#9ebfd4"],["1,200 or more","#598bae"]],color:p=>p.registered>=1200?"#598bae":p.registered>=800?"#9ebfd4":"#d5e5ee"},
+    registration: {name:"December 1 registration", key:[["Below 800","#d5e5ee"],["800 to 1,199","#9ebfd4"],["1,200 or more","#598bae"]],color:p=>p.registered>=1200?"#598bae":p.registered>=800?"#9ebfd4":"#d5e5ee"},
     overlap: {name:"Council overlap", key:[["House only","#bcd4e4"],["Both districts","#486f98"],["Council only","#d7b9bd"]],color:p=>p.house&&p.council?"#486f98":p.house?"#bcd4e4":"#d7b9bd"},
     bell: {name:"Bell vote share",key:[["Below 40%","#c5d9e5"],["40% to under 50%","#8bb0c9"],["50% or more","#486f98"],["Outside council","#e8ebed"]],color:p=>p.bell==null?"#e8ebed":p.bell/(p.bell+p.harris)>=.5?"#486f98":p.bell/(p.bell+p.harris)>=.4?"#8bb0c9":"#c5d9e5"}
   };
   for(const [id,year] of [["dec26","Dec"],["turnout26","2026"],["turnout24","2024"]]){
-    values[id]={name:id==="dec26"?"December 2026 turnout":year+" November turnout",key:[["Below 40%","#d5e5ee"],["40% to under 55%","#9ebfd4"],["55% or more","#598bae"]],color:p=>p[id].turnoutPct>=55?"#598bae":p[id].turnoutPct>=40?"#9ebfd4":"#d5e5ee"};
+    values[id]={name:id==="dec26"?"December 12 runoff":year+" November turnout",key:[["Below 40%","#d5e5ee"],["40% to under 55%","#9ebfd4"],["55% or more","#598bae"]],color:p=>p[id].turnoutPct>=55?"#598bae":p[id].turnoutPct>=40?"#9ebfd4":"#d5e5ee"};
   }
+  values.dec26.key=[["Below 20%","#d5e5ee"],["20% to under 30%","#9ebfd4"],["30% or more","#598bae"]];
+  values.dec26.color=p=>p.dec26.turnoutPct>=30?"#598bae":p.dec26.turnoutPct>=20?"#9ebfd4":"#d5e5ee";
   values.repeat = {
     name: 'Voted in at least 2 of 3 elections',
     key: [['Below 200','#d5e5ee'],['200 to 299','#9ebfd4'],['300 or more','#598bae']],
@@ -150,7 +152,7 @@
         if(p&&mode==="bell") metrics=p.bell==null?[["Council result","Outside district"]]:[["Bell",fmt(p.bell)],["Harris",fmt(p.harris)],["Bell share",pct(p.bell,p.bell+p.harris)]];
         if(isTurnout(mode)){
           const t=p?p[mode]:geography.summary[mode];
-          metrics=[["Turnout",t.turnoutPct.toFixed(1)+"%"],["Voted",fmt(t.voted)],["Registered on election date",fmt(t.registered)]];
+          metrics=[["Turnout",t.turnoutPct.toFixed(2)+"%"],["Voted",fmt(t.voted)],["Registered on election date",fmt(t.registered)]];
           if(!p)scope.textContent=mode==="dec26"?"December 2026 runoff":mode==="turnout26"?"November 2026 federal midterm":"November 2024 presidential election";
         }
         if(mode === 'repeat'){
@@ -159,7 +161,7 @@
           metrics = [['Voted in at least 2 of 3',fmt(tiers[2]+tiers[3])],['Voted in all 3',fmt(tiers[3])],['Active voters',fmt(tiers.reduce((a,b)=>a+b,0))]];
         }
         if(p&&compact&&mode!=="bell"&&!isTurnout(mode))metrics=[metrics[0]];
-        if(compact&&isTurnout(mode))metrics=metrics.slice(0,2);
+        if(compact&&isTurnout(mode))metrics=metrics.slice(0,3);
         if(compact&&!p&&mode==="registration")metrics=[["Registered",fmt(geography.summary.registration.registered)]];
         if (mode === 'plan') {
           scope.textContent = options.plan.scope;

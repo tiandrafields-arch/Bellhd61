@@ -92,3 +92,15 @@
 @media(max-width:700px){.quick{padding:16px}.milestones{display:grid;grid-template-columns:1fr 1fr;gap:7px}.milestones span:first-child{grid-column:1/-1}.milestones span{padding:11px}.shortcuts{display:grid;grid-template-columns:1fr 1fr}.shortcuts a{padding:10px 5px;font-size:15px}.privateCard{padding:16px}.tblwrap{overflow-x:auto}.panel{min-width:0}.privateCard p,.wideintro{font-size:17px;line-height:1.55}.navin a{font-size:15px}.navin a svg{display:none}.navin{gap:16px}.navin a:first-child{position:sticky;left:0;background:white;z-index:2;padding-right:6px}.raceRow summary{font-size:16px}.panel a{overflow-wrap:anywhere}}
 @media(max-width:700px){.heroart{inset-inline-start:69%}.herocopy{width:70%}.portraitsash{width:100%;right:0;transform:none;border:0;box-shadow:none}.portraitimg{transform:none;inset:0}.hero h1{font-size:27px}.herocopy .kicker{font-size:10px}}
 @media(max-width:700px){.navin a:first-child{position:static;padding-right:0}.navin{scroll-padding-inline:12px}.portraitimg{inset:0 0 0 -8px;overflow:hidden}.portraitimg svg{width:100%;height:100%}}
+
+.runoffCard{background:#fff;border:1px solid #dddedf;border-top:4px solid #934724;padding:22px 25px;margin:16px 0;border-radius:13px;line-height:1.5}
+.runoffCard h2{font-size:clamp(26px,3vw,34px);margin:5px 0 14px}
+.runoffCard h3{margin:20px 0 4px;font-size:21px}
+.runoffCard p{margin:10px 0;font-size:17px;max-width:76ch}
+.runoffTotals{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;color:#253b56}
+.runoffTotals div{padding:12px;background:#eff4fa;border-radius:7px}
+.runoffTotals strong{display:block;font-size:clamp(20px,3.4vw,33px);line-height:1.35;font-variant-numeric:tabular-nums}
+.runoffCard .explain{font-size:14px;color:#526073;margin:8px 0 0}
+.runoffLinks{display:flex;gap:6px 18px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.runoffLinks a{display:inline-flex;align-items:center;min-height:38px;font-size:15px}
+@media(max-width:600px){.runoffCard{padding:14px 12px}.runoffTotals div{padding:9px 2px;text-align:center;font-size:13px}.runoffCard p{font-size:16px}.runoffTotals strong{font-size:clamp(17px,5.3vw,24px)}.runoffLinks{gap:0 12px}.runoffLinks a{font-size:14px}.runoffCard .explain{font-size:13px}}
