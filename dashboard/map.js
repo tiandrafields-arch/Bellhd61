@@ -11,8 +11,8 @@
     overlap: {name:"Council overlap", key:[["House only","#bcd4e4"],["Both districts","#486f98"],["Council only","#d7b9bd"]],color:p=>p.house&&p.council?"#486f98":p.house?"#bcd4e4":"#d7b9bd"},
     bell: {name:"Bell vote share",key:[["Below 40%","#c5d9e5"],["40% to under 50%","#8bb0c9"],["50% or more","#486f98"],["Outside council","#e8ebed"]],color:p=>p.bell==null?"#e8ebed":p.bell/(p.bell+p.harris)>=.5?"#486f98":p.bell/(p.bell+p.harris)>=.4?"#8bb0c9":"#c5d9e5"}
   };
-  for(const [id,year] of [["turnout26","2026"],["turnout24","2024"]]){
-    values[id]={name:year+" November turnout",key:[["Below 40%","#d5e5ee"],["40% to under 55%","#9ebfd4"],["55% or more","#598bae"]],color:p=>p[id].turnoutPct>=55?"#598bae":p[id].turnoutPct>=40?"#9ebfd4":"#d5e5ee"};
+  for(const [id,year] of [["dec26","Dec"],["turnout26","2026"],["turnout24","2024"]]){
+    values[id]={name:id==="dec26"?"December 2026 turnout":year+" November turnout",key:[["Below 40%","#d5e5ee"],["40% to under 55%","#9ebfd4"],["55% or more","#598bae"]],color:p=>p[id].turnoutPct>=55?"#598bae":p[id].turnoutPct>=40?"#9ebfd4":"#d5e5ee"};
   }
   values.repeat = {
     name: 'Voted in at least 2 of 3 elections',
@@ -24,7 +24,7 @@
     }
   };
   const usesCouncil=mode=>mode==="overlap"||mode==="bell";
-  const isTurnout=mode=>mode==="turnout24"||mode==="turnout26";
+  const isTurnout=mode=>mode==="dec26"||mode==="turnout24"||mode==="turnout26";
   const icons = {
     plus:'<path d="M12 5v14m-7-7h14"/>',minus:'<path d="M5 12h14"/>',
     reset:'<path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/>'
@@ -47,7 +47,7 @@
         const script=node("script");script.src=asset("leaflet.js");script.onload=resolve;script.onerror=reject;document.head.append(script);
       });
       const read = name => fetch(asset(name)).then(r=>{if(!r.ok)throw Error(name);return r.json()});
-      dependencies=Promise.all([loadLeaflet,read("geodata.json"),read("place_labels.json")]).catch(error=>{dependencies=null;throw error});
+      dependencies=Promise.all([loadLeaflet,read("geodata.json").then(g=>{for(const f of g.precincts.features)Object.assign(f.properties,DATA.decAreas[f.properties.id]||{});const r=g.summary.registration;for(const k of Object.keys(r))r[k]=Object.values(DATA.decAreas).reduce((s,x)=>s+x[k],0);Object.assign(g.summary.overlap,{registered:16596,registrationShare:16596/25839});g.sources.registration=DATA.sources.registration;g.summary.asOf="2026-12-01";g.sources.dec26=DATA.sources.turnout;g.summary.dec26={registered:25846,voted:6441,turnoutPct:24.92};for(const f of g.precincts.features){const a=DATA.precinctTurnout.find(t=>t.id===f.properties.id);if(a) f.properties.dec26={registered:a.registered,voted:a.votes,turnoutPct:100*a.votes/a.registered}}return g}),read("place_labels.json")]).catch(error=>{dependencies=null;throw error});
     }
     return dependencies;
   }
@@ -151,7 +151,7 @@
         if(isTurnout(mode)){
           const t=p?p[mode]:geography.summary[mode];
           metrics=[["Turnout",t.turnoutPct.toFixed(1)+"%"],["Voted",fmt(t.voted)],["Registered on election date",fmt(t.registered)]];
-          if(!p)scope.textContent=mode==="turnout26"?"November 2026 federal midterm":"November 2024 presidential election";
+          if(!p)scope.textContent=mode==="dec26"?"December 2026 runoff":mode==="turnout26"?"November 2026 federal midterm":"November 2024 presidential election";
         }
         if(mode === 'repeat'){
           const tiers = p ? DATA.voterFile.areas[p.id] : DATA.voterFile.tiers;
@@ -188,9 +188,9 @@
           return;
         }
         if(isTurnout(mode)){
-          foot.append(mode==="turnout26"?"November 3, 2026. ":"November 5, 2024. ","Participation by home precinct, all voting methods. ",link("Secretary of State turnout",geography.sources[mode]));return;
+          foot.append(mode==="dec26"?"December 12, 2026. ":mode==="turnout26"?"November 3, 2026. ":"November 5, 2024. ","Participation by home precinct, all voting methods. ",link("Secretary of State turnout",geography.sources[mode]));return;
         }
-        foot.append(election?"Election Day votes only. Early and absentee ballots are reported together across the council contest. ":"Registration as of November 1, 2026. ");
+        foot.append(election?"Election Day votes only. Early and absentee ballots are reported together across the council contest. ":"Registration as of December 1, 2026. ");
         if(mode==="overlap")foot.append("Council boundaries and precincts shown for geographic comparison. ");
         foot.append(link(election?"Precinct results":"Registration source",election?geography.sources.precinctVotes:geography.sources.registration)," · ",link("Adopted House map",geography.sources.enactedMap));
       }

@@ -6,7 +6,7 @@ const PrecinctOutreach = (() => {
   const dollars = new Intl.NumberFormat('en-US', {style: 'currency', currency: 'USD'});
   const numberOrder = new Intl.Collator('en-US', {numeric: true});
   const start = ['1-54', '1-96'];
-  const outside = file.codes.filter(code => !file.footprint.includes(code));
+  const four=[...start,'1-36','1-7']; const outside = file.codes.filter(code => !file.footprint.includes(code));
   const state = {selected: new Set(start), channel: 'doors', cohort: 'core', mailUnit: 'mail',
     sort: 'voters', capacity: '30', price: ''};
 
@@ -28,7 +28,7 @@ const PrecinctOutreach = (() => {
 
   const template = `
     <header class="out-header"><h2>Precinct outreach planner</h2>
-      <p>Choose where Bell will walk or send mail. Precincts 54 and 96 have the most voters who cast a ballot in all three elections reviewed. Start there or choose your own precincts.</p></header>
+      <p>Choose where Bell will walk or send mail. Precincts 54 and 96 have 421 voters at 287 addresses in the first group. Adding 36 and 7 brings the count to 791 voters at 544 addresses. These are November file counts.</p></header>
     <div class="out-controls">
       <label>Outreach method<select data-field="channel"><option value="doors">Door knocking</option><option value="mail">Mailers</option></select></label>
       <label>Voters to include<select data-field="cohort"><option value="core">Voted in all 3 elections</option><option value="expanded">Voted in at least 2 of 3</option></select></label>
@@ -37,7 +37,7 @@ const PrecinctOutreach = (() => {
       <label data-group="mail">Print and postage per piece ($)<input data-field="price" type="number" min="0" step="any" placeholder="Enter your quote"></label>
     </div>
     <div class="out-scope"><strong>Choose precincts</strong><div class="out-picks">
-      <button type="button" data-pick="start">54 and 96</button><button type="button" data-pick="outside">Outside Bell’s 2024 council district</button>
+      <button type="button" data-pick="start">54 and 96</button><button type="button" data-pick="four">All four routes</button><button type="button" data-pick="outside">Outside Bell’s 2024 council district</button>
       <button type="button" data-pick="all">All 32 precincts</button><button type="button" data-pick="none">Clear selection</button>
     </div><p class="help" data-el="selected"></p></div>
     <div data-el="result" class="out-result" aria-live="polite" aria-atomic="true"></div>
@@ -72,7 +72,7 @@ const PrecinctOutreach = (() => {
       if (!selected.length) element('selected').textContent = 'Select a group above or check precincts in the table below.';
       else if (selected.length === file.codes.length) element('selected').textContent = 'All 32 file precincts selected.';
       else element('selected').textContent = selected.length + ' selected · Ward 1 precinct' + (selected.length === 1 ? ' ' : 's ') + selected.map(code => code.slice(2)).join(', ');
-      for (const [key, codes] of Object.entries({start, outside, all: file.codes, none: []})) {
+      for (const [key, codes] of Object.entries({start, four, outside, all: file.codes, none: []})) {
         const matches = codes.length === selected.length && codes.every(code => state.selected.has(code));
         container.querySelector('[data-pick="' + key + '"]').setAttribute('aria-pressed', String(matches));
       }
@@ -167,7 +167,7 @@ const PrecinctOutreach = (() => {
     container.addEventListener('click', event => {
       const pick = event.target.closest('[data-pick]');
       if (!pick) return;
-      const presets = {start, outside, all: file.codes, none: []};
+      const presets = {start, four, outside, all: file.codes, none: []};
       state.selected = new Set(presets[pick.dataset.pick]);
       renderSelection(); renderRows(); renderResult();
     });

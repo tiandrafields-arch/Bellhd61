@@ -61,6 +61,29 @@
     host.replaceChildren(summary, profiles, next);
   }
 
+  async function currentBrief(host,keyText,bundle){
+    const card=element('section','','panel privateCard');
+    host.replaceChildren(card);
+    card.append(element('div','Private • December 31, 2026','mini'),element('h2','Mr. Bell, start here'));
+    const msg=element('p','Opening your guide…');card.append(msg);
+    try {
+      const key=await crypto.subtle.importKey('raw',Uint8Array.from(keyText.match(/../g),x=>parseInt(x,16)),'AES-GCM',false,['decrypt']);
+      if (!bundle.current){
+        const response=await fetch('outreach.enc?v=dec31');
+        if(!response.ok)throw Error('unavailable');
+        const bytes=Uint8Array.from(atob(await response.text()),x=>x.charCodeAt(0));
+        const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12),additionalData:new TextEncoder().encode('Bell outreach 2026 12 31')},key,bytes.slice(12));
+        const len=new DataView(plain).getUint32(0);
+        bundle.current={items:JSON.parse(new TextDecoder().decode(new Uint8Array(plain,4,len))),pdf:URL.createObjectURL(new Blob([plain.slice(4+len)],{type:'application/pdf'}))};
+      }
+      msg.remove();
+      const read=element('a','Open the field guide (PDF)','download');read.href=bundle.current.pdf;read.target='_blank';read.rel='noopener';
+      card.append(read);
+      for(const [title,body] of bundle.current.items)card.append(element('h3',title),element('p',body));
+      const copy=element('button','Copy private link','btn');copy.type='button';copy.onclick=async()=>{try{await navigator.clipboard.writeText(location.origin+location.pathname+'#field/'+keyText);copy.textContent='Copied. Share privately.'}catch{copy.textContent='Copy the full address from your browser.'}};card.append(copy)
+    }catch{msg.textContent='The guide did not load. Refresh this page with your private link.'}
+    const archive=element('details','','panel panelpad');archive.append(element('summary','December 1 archive • older dates and leads'));const body=element('div');archive.append(body);addBrief(body,bundle);host.append(archive);
+  }
   async function render(host) {
     const token = location.hash.slice(1).match(/^field\/([a-f0-9]{64})$/);
     const keyText = token ? token[1] : unlockedKey;
@@ -83,7 +106,7 @@
       unlockedKey = keyText;
       const fieldLink = document.querySelector('[data-tab="field"]');
       if (fieldLink) fieldLink.href = '#' + prefix + keyText;
-      addBrief(host, bundle);
+      await currentBrief(host,keyText,bundle);
     } catch {
       status.textContent = 'This link could not open the briefing. Use the complete private dashboard link in your PDF.';
     }
